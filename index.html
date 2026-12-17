@@ -41,7 +41,8 @@
           <p>Attention</p>
         </div>
         <div class="message-body">
-          Vérifiez que votre fichier Excel contienne deux colonnes nommées <code>Numéro d’identification</code> et <code>Note/20,00</code>.
+          Vérifiez que votre fichier Excel contienne deux colonnes nommées <code>Numéro d’identification</code> et
+          <code>Note/20,00</code>.
         </div>
       </article>
 
@@ -59,7 +60,7 @@
       </div>
 
       <div id="moodleAlert" class="notification is-danger is-hidden">
-        Format de fichier invalide.
+        <strong>Format invalide</strong> : vous devez déposer un fichier au format <strong>Excel</strong>. 
       </div>
     </section>
 
@@ -143,11 +144,16 @@
 
     moodleInput.addEventListener("change", (event) => {
       const file = event.target.files[0];
+      console.log(file.type);
+      if (file.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+        moodleAlert.classList.remove("is-hidden");
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = function (e) {
         // Get the binary data
         const data = e.target.result;
-
         try {
           // Convert the data to a workbook
           const workbook = XLSX.read(data, { type: "binary" });
@@ -197,14 +203,22 @@
     }
 
     function getMarkBy(studentId) {
-      for (let student of moodleData)
-        if (student["Numéro d’identification"] == studentId)
-          if (student["Note/20,00"] == "-")
+      for (let student of moodleData) {
+        console.log(student["Numéro d’identification"], studentId)
+        if (parseInt(student["Numéro d’identification"]) == parseInt(studentId)) {
+          if (student["Note/20,00"] == "-") {
+            console.log("getMarkBy", studentId, "-");
             return "";
-          else
+          }
+          else {
+            console.log("getMarkBy", studentId, student["Note/20,00"]);
             return student["Note/20,00"];
+          }
+        }
+      }
 
       // No mark found in the Moodle data file
+      console.log("getMarkBy", studentId);
       return "";
     }
 
